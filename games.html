@@ -122,12 +122,18 @@
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   const commonLayout = `
     html { overflow-y: scroll; }
+    .intro h1, .shell .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.25;
+    }
     .game {
       grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
     }
     @media (max-width: 760px) {
+      .intro h1, .shell .hero h1 { font-size: clamp(1.48rem, 6.6vw, 2.2rem); }
       .game { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     }
   `;
@@ -150,7 +156,7 @@
       .shell { max-width: 1160px; padding: 0 24px 28px; }
       .shell .top { height: 64px; }
       .shell .hero { min-height: 138px; margin: 0 0 12px; padding: 14px 22px; }
-      .shell .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); margin-bottom: 5px; }
+      .shell .hero h1 { margin-bottom: 5px; }
       .shell .hero p { line-height: 1.5; }
       .shell .art { transform: scale(.68); transform-origin: right center; }
       .shell .bar { min-height: 92px; margin: 0 0 14px; }
@@ -164,7 +170,6 @@
         .shell { padding-inline: 14px; }
         .shell .top { height: 58px; }
         .shell .hero { min-height: 112px; padding: 10px 13px; }
-        .shell .hero h1 { font-size: clamp(1.48rem, 6.6vw, 2.2rem); }
         .shell .art { transform: none; }
         .shell .bar, .game > .panel { min-height: 0; }
       }
