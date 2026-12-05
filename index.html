@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5efff">
-<meta name="description" content="大班到小一的注音三視圖遊戲。三種難度各三十題，共九十道積木題。">
+<meta name="description" content="大班到小一的注音三視圖遊戲。五種難度，共 301 道積木題。練習前視圖、左視圖和俯視圖。">
 <title>積木偵探｜三視圖遊戲</title>
 <style>
 :root{--ink:#142d37;--muted:#49636b;--page:#f6f4e9;--paper:#fffef9;--mint:#d1f4cf;--orange:#ffae69;--line:#d8dfd5;--teal:#12343c;--face:#17614d;--sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
@@ -263,6 +263,18 @@ dialog::backdrop{background:#32204f9e}
   .ranges,.levels{width:100%;max-width:260px}
   .range{min-height:36px}
 }
+.ranges{grid-template-columns:repeat(var(--page-count,6),minmax(0,1fr))}
+@media(min-width:691px){.picker{flex-wrap:wrap}.question-menu{min-width:350px}}
+.grid{width:min(100%,calc(var(--cols)*var(--cell) + (var(--cols) - 1)*4px + 6px));grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.cell{width:100%;height:auto;aspect-ratio:1}
+#lookDown[aria-pressed=true]{background:#e2c9fd;border-color:#bd98e3}
+@media(max-width:980px){.tiers{flex-wrap:wrap}}
+@media(max-width:690px){
+  .pick-tier{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px}
+  .stage-tools{column-gap:6px}
+  .stage-tools .tool{padding-inline:7px}
+}
+@media(max-width:445px){.ranges{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -274,7 +286,7 @@ dialog::backdrop{background:#32204f9e}
 <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 <symbol id="top" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></symbol>
 <symbol id="side" viewBox="0 0 24 24"><path d="M4 5h6v7h10v7H4zm6 7v7m5-7v7M4 12h6"/></symbol>
-<symbol id="back" viewBox="0 0 24 24"><path d="M20 5h-6v7H4v7h16zm-6 7v7m-5-7v7m11-7h-6"/></symbol>
+<symbol id="front" viewBox="0 0 24 24"><path d="M20 5h-6v7H4v7h16zm-6 7v7m-5-7v7m11-7h-6"/></symbol>
 </svg>
 <header><div class="bar">
 <div class="brand"><span class="mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#cube"/></svg></span><span data-zh>積木偵探</span></div>
@@ -302,8 +314,8 @@ dialog::backdrop{background:#32204f9e}
 <div class="game">
 <section class="stage" aria-labelledby="stageTitle">
 <div class="stage-head"><h2 id="stageTitle" data-zh>看積木</h2><span class="kind" id="levelName"></span></div>
-<canvas class="model" id="model" width="480" height="360" role="img" aria-label="積木立體模型，底板上標出前、後、左、右"></canvas>
-<div class="stage-tools"><button class="tool" id="turnButton" type="button"></button><button class="tool" id="resetView" type="button"></button></div>
+<canvas class="model" id="model" width="480" height="360" role="img" aria-label="積木立體模型，四周標出前、後、左、右"></canvas>
+<div class="stage-tools"><button class="tool" id="turnButton" type="button"></button><button class="tool" id="resetView" type="button"></button><button class="tool" id="lookDown" type="button" hidden></button></div>
 </section>
 <section class="answers" aria-labelledby="answerTitle">
 <div class="answer-head"><h2 id="answerTitle" data-zh>點格子</h2><span class="checked" id="viewProgress"></span></div>
@@ -322,7 +334,7 @@ dialog::backdrop{background:#32204f9e}
 <dialog id="help" aria-labelledby="helpTitle">
 <h2 id="helpTitle" data-zh>怎麼玩</h2>
 <ol class="help-steps">
-<li><div><strong data-zh>選方向</strong><p data-zh>從上面、左邊或後面看。</p></div></li>
+<li><div><strong data-zh>選方向</strong><p data-zh>從前面、左邊和上面看。</p></div></li>
 <li><div><strong data-zh>點格子</strong><p data-zh>有積木就塗色。再點一下就擦掉。</p>
 <div class="demo" aria-hidden="true"><div class="demo-cube"><svg class="icon" viewBox="0 0 24 34" fill="#c7f1b3" stroke="#175744" stroke-width="1.15"><use href="#cube" x="0" y="10" width="24" height="24"/><use href="#cube" x="0" y="0" width="24" height="24"/></svg></div><span>→</span><div class="demo-grid"><i></i><i></i><i></i><i></i></div></div>
 <p data-zh>積木疊起來，從上面看只塗一格。</p></div></li>
@@ -331,7 +343,7 @@ dialog::backdrop{background:#32204f9e}
 <form method="dialog"><button class="action primary" data-zh>開始玩</button></form>
 </dialog>
 <dialog id="finish" aria-labelledby="finishTitle">
-<h2 id="finishTitle" data-zh>全部過關！</h2><p data-zh>你答對了九十題！</p>
+<h2 id="finishTitle" data-zh>全部過關！</h2><p data-zh>你答對了三百零一題！</p>
 <button class="action primary" id="playAgain" type="button" data-zh>再玩一次</button>
 <form method="dialog"><button class="action" data-zh>回到遊戲</button></form>
 </dialog>
@@ -368,7 +380,37 @@ const groups = [
     ["平面轉角","1110/0011"],
     ["平面轉角","1100/0110/0011"],
     ["平面有缺口","111/101/111"],
-    ["平面轉角","0110/1100/0110/0011"]
+    ["平面轉角","0110/1100/0110/0011"],
+    ["平面有缺口","001/001/111"],
+    ["平面有缺口","111/100/110"],
+    ["平面有缺口","011/011/111"],
+    ["平面有缺口","111/111/110"],
+    ["平面有缺口","001/001/111/010"],
+    ["平面有缺口","100/111/110/010"],
+    ["平面有缺口","111/111/010/010"],
+    ["平面有缺口","111/111/110/100"],
+    ["平面有缺口","010/111/111/111"],
+    ["平面有缺口","111/111/110/111"],
+    ["平面有缺口","0100/1111/0001"],
+    ["平面有缺口","0111/1101/1000"],
+    ["平面有缺口","0010/0111/1111"],
+    ["平面有缺口","1111/0111/0101"],
+    ["平面有缺口","1011/1111/1110"],
+    ["平面有缺口","1110/1111/1111"],
+    ["平面有缺口","1111/0001/0001/0001"],
+    ["平面有缺口","0011/0111/0100/1100"],
+    ["平面有缺口","1000/1100/1111/1001"],
+    ["平面有缺口","1111/1010/0011/0011"],
+    ["平面有缺口","1110/1100/1111/1100"],
+    ["平面有缺口","0100/1111/1111/1011"],
+    ["平面有缺口","0011/1101/1111/1111"],
+    ["平面有缺口","0111/1111/0011/0010"],
+    ["平面有缺口","1100/1110/1111/1010"],
+    ["平面有缺口","1111/0111/0011/0111"],
+    ["平面有缺口","1111/0111/0011/1111"],
+    ["平面有缺口","1111/1110/1111/1110"],
+    ["平面有缺口","1011/1111/0111/0110"],
+    ["平面有缺口","1110/1110/1111/1110"]
   ]},
   {name:"普通", levels:[
     ["兩層階梯","12"],
@@ -400,7 +442,37 @@ const groups = [
     ["兩層轉角","2100/0120/0012"],
     ["兩層有缺口","1121/1002/2211"],
     ["兩層轉角","0100/2120/0121/0002"],
-    ["兩層有缺口","0210/2101/1221/0102"]
+    ["兩層有缺口","0210/2101/1221/0102"],
+    ["兩層有缺口","10/10/22"],
+    ["兩層有缺口","22/10/11"],
+    ["兩層積木","11/11/21"],
+    ["兩層積木","21/11/11"],
+    ["兩層有缺口","22/01/01"],
+    ["兩層有缺口","111/002"],
+    ["兩層有缺口","021/121"],
+    ["兩層積木","121/121"],
+    ["兩層積木","212/211"],
+    ["兩層有缺口","122/100"],
+    ["兩層有缺口","200/211/200"],
+    ["兩層有缺口","220/110/022"],
+    ["兩層有缺口","100/112/111"],
+    ["兩層有缺口","210/211/211"],
+    ["兩層有缺口","110/022/001"],
+    ["兩層有缺口","200/100/110/011"],
+    ["兩層有缺口","020/111/101/100"],
+    ["兩層有缺口","110/202/122/200"],
+    ["兩層有缺口","100/111/122/011"],
+    ["兩層有缺口","122/100/100/100"],
+    ["兩層有缺口","0011/0120/1200"],
+    ["兩層有缺口","1000/1020/1221"],
+    ["兩層有缺口","2110/2110/0011"],
+    ["兩層有缺口","1220/0211/1210"],
+    ["兩層有缺口","0011/0010/1120"],
+    ["兩層有缺口","0200/1200/0200/0111"],
+    ["兩層有缺口","2212/0101/0001/0001"],
+    ["兩層有缺口","0001/1111/0120/0120"],
+    ["兩層有缺口","1121/1101/1001/0001"],
+    ["兩層有缺口","2000/1121/1000/2000"]
   ]},
   {name:"挑戰", levels:[
     ["三層高塔","102/131/010"],
@@ -432,16 +504,171 @@ const groups = [
     ["四層階梯","0110/1240/2341/1112"],
     ["四層有缺口","4031/1420/2214/0101"],
     ["四層有缺口","2410/1042/2214/0141"],
-    ["四層積木","1421/2342/4013/1241"]
+    ["四層積木","1421/2342/4013/1241"],
+    ["三層高塔","300/220/211"],
+    ["三層有缺口","311/210/320"],
+    ["三層有缺口","132/123/301"],
+    ["三層高塔","131/232/011"],
+    ["三層有缺口","103/113/111"],
+    ["四層有缺口","100/141/220"],
+    ["四層高塔","102/244/204"],
+    ["四層有缺口","431/210/431"],
+    ["四層有缺口","130/311/142"],
+    ["四層高塔","221/432/420"],
+    ["三層有缺口","1132/1100/0100"],
+    ["三層有缺口","1330/3222/0010"],
+    ["三層高塔","3210/0111/0111"],
+    ["三層有缺口","1113/1102/0111"],
+    ["三層有缺口","3311/3311/2101"],
+    ["四層高塔","3421/0320/0100"],
+    ["四層有缺口","0040/1233/1043"],
+    ["四層有缺口","3240/1210/2043"],
+    ["四層高塔","4433/1310/0121"],
+    ["四層有缺口","1220/1341/1333"],
+    ["三層有缺口","0300/0120/0100/3113"],
+    ["三層高塔","0110/3321/0011/0001"],
+    ["三層有缺口","3200/2100/2111/1010"],
+    ["三層有缺口","0001/2002/1123/2211"],
+    ["三層高塔","1011/1103/0111/0111"],
+    ["四層有缺口","0001/0001/4201/0311"],
+    ["四層有缺口","4411/4000/2300/3300"],
+    ["四層高塔","0230/0420/0022/2121"],
+    ["四層有缺口","4311/4111/0011/0001"],
+    ["四層有缺口","1121/0422/0032/0232"],
+    ["三層有缺口","0010/1231/0101"]
+  ]},
+  {name:"高手", levels:[
+    ["五層高塔","0001/0542/0030/3311/0010"],
+    ["五層有缺口","1000/2100/3241/0540/0012"],
+    ["五層有缺口","0500/4100/3100/1220/3344"],
+    ["五層高塔","1200/1120/0300/2540/4543"],
+    ["五層有缺口","0211/1440/4550/3040/2110"],
+    ["五層有缺口","0520/3015/3210/1422/5110"],
+    ["五層高塔","1111/0011/0121/3242/0354"],
+    ["五層有缺口","1112/4140/5514/0014/1122"],
+    ["五層有缺口","1540/2313/0532/3321/4212"],
+    ["五層高塔","3302/2433/3544/4421/3211"],
+    ["五層有缺口","5425/2000/1200/2100/0100"],
+    ["五層有缺口","4334/3200/3100/1300/0500"],
+    ["五層高塔","2200/2331/3430/4500/2000"],
+    ["五層有缺口","3031/3110/3540/0220/0320"],
+    ["五層有缺口","2000/4300/1101/5213/5513"],
+    ["五層高塔","0011/1112/1123/0235/0045"],
+    ["五層有缺口","1111/0001/3014/5324/1432"],
+    ["五層有缺口","1120/2515/4220/1150/2431"],
+    ["五層高塔","2220/3221/4433/4502/3333"],
+    ["五層有缺口","1111/1132/2113/4225/1440"],
+    ["五層有缺口","00050/00050/02111/41220"],
+    ["五層高塔","00300/10450/10300/12332"],
+    ["五層有缺口","00010/41031/35110/05330"],
+    ["五層有缺口","01120/00103/22421/00435"],
+    ["五層高塔","00421/33433/33500/23400"],
+    ["五層有缺口","11100/11120/02331/01452"],
+    ["五層有缺口","01112/02121/32120/04533"],
+    ["五層高塔","11142/10343/04453/01253"],
+    ["五層有缺口","03312/11511/13431/14320"],
+    ["五層有缺口","14113/52221/31430/52541"],
+    ["五層高塔","00442/44500/20430/10000"],
+    ["五層有缺口","00030/00220/02335/11110"],
+    ["五層有缺口","50000/10300/12230/14412"],
+    ["五層高塔","43110/00211/53331/00001"],
+    ["五層有缺口","20311/50211/31110/51000"],
+    ["五層有缺口","52030/23110/12123/31300"],
+    ["五層高塔","45430/25320/10211/10111"],
+    ["五層有缺口","01151/01111/10451/13333"],
+    ["五層有缺口","15310/12131/33252/24120"],
+    ["五層高塔","03335/11235/11224/11112"],
+    ["五層有缺口","35211/01011/00001/00001/00001"],
+    ["五層有缺口","01000/04000/01111/31153/00010"],
+    ["五層高塔","11334/33350/03400/00200/00100"],
+    ["五層有缺口","22311/05100/23112/01000/01000"],
+    ["五層有缺口","03000/53500/04525/00431/01515"],
+    ["五層高塔","01000/13100/34300/34301/45531"],
+    ["五層有缺口","12451/02141/00300/03213/01220"],
+    ["五層有缺口","01000/02420/43120/22313/45223"],
+    ["五層高塔","00031/11222/00344/14355/02333"],
+    ["五層有缺口","11411/12353/11211/21024/00004"],
+    ["五層有缺口","00031/00420/51550/50200/00200"],
+    ["五層高塔","35552/32000/10000/11200/10000"],
+    ["五層有缺口","12000/05000/01300/15131/02021"],
+    ["五層有缺口","11000/33124/03110/24000/03500"],
+    ["五層高塔","01111/11311/03320/04400/00500"],
+    ["五層有缺口","00040/01044/01114/11115/01015"],
+    ["五層有缺口","00532/01411/00122/00021/31311"],
+    ["五層高塔","54210/50021/40110/42111/01011"],
+    ["五層有缺口","12001/01422/31300/15120/14112"],
+    ["五層有缺口","21240/35200/21300/11211/13422"]
+  ]},
+  {name:"大師", levels:[
+    ["六層高塔","00300/24566/02465/00342/00002"],
+    ["六層有缺口","00055/04561/00005/00565/11331"],
+    ["六層有缺口","12411/23410/56011/01003/00001"],
+    ["六層高塔","00056/00045/11245/11113/00112"],
+    ["六層有缺口","03560/03500/01120/13141/12434"],
+    ["六層有缺口","13214/11136/03202/04300/31230"],
+    ["六層高塔","00634/45650/04643/04522/12421"],
+    ["六層有缺口","31400/05121/31153/42653/01332"],
+    ["六層有缺口","22620/34330/54412/63042/56542"],
+    ["六層高塔","33211/35211/46343/06544/05532"],
+    ["六層有缺口","22222/65111/03411/24211/41112"],
+    ["六層積木","42243/24141/51314/15321/63613"],
+    ["六層積木","22354/34665/23554/11242/11132"],
+    ["六層積木","13611/13334/21441/42642/11231"],
+    ["六層積木","11123/62211/42234/52134/51111"],
+    ["六層高塔","34406/02436/00134/00002/00012"],
+    ["六層有缺口","01600/01100/03300/11331/35440"],
+    ["六層有缺口","13500/06300/61500/22001/35421"],
+    ["六層高塔","06453/35320/34300/22200/10210"],
+    ["六層有缺口","11060/11140/33251/00212/00351"],
+    ["六層有缺口","00040/05010/54634/02300/03260/00410"],
+    ["六層高塔","00030/00036/00546/00030/01135/11133"],
+    ["六層有缺口","06616/04100/12000/22100/21100/11100"],
+    ["六層有缺口","00001/06602/03511/22131/42530/00030"],
+    ["六層高塔","00300/06640/05542/35321/00321/00211"],
+    ["六層有缺口","01100/03020/66420/02321/11010/13121"],
+    ["六層有缺口","63111/44312/22162/00051/00111/00003"],
+    ["六層高塔","00300/10203/24465/05066/13544/22343"],
+    ["六層有缺口","22005/44606/44303/23223/31112/00110"],
+    ["六層有缺口","00130/11102/41524/42601/01231/24142"],
+    ["六層高塔","00321/34003/55644/34542/14421/11320"],
+    ["六層有缺口","33050/62523/23345/30340/11133/11111"],
+    ["六層有缺口","11254/20336/30211/24612/01444/12141"],
+    ["六層高塔","33532/46640/44544/14341/12421/11201"],
+    ["六層有缺口","12011/11122/52313/62365/31121/31322"],
+    ["六層有缺口","00200/00100/11426/16010/33110/00010"],
+    ["六層高塔","00001/00022/00302/00304/12304/34566"],
+    ["六層有缺口","00001/00023/00042/01306/15125/40111"],
+    ["六層有缺口","06000/01000/41030/11620/52110/25412"],
+    ["六層高塔","11243/13452/30455/40065/00005/00003"],
+    ["六層有缺口","000002/000003/000103/212411/001254/000064"],
+    ["六層有缺口","002000/002000/031100/312610/511034/021000"],
+    ["六層高塔","000021/000402/004652/045600/244400/022500"],
+    ["六層有缺口","000001/000011/000101/001111/042111/610111"],
+    ["六層有缺口","004021/015610/215354/011250/024000/004000"],
+    ["六層高塔","100000/110000/112000/134500/235440/255654"],
+    ["六層有缺口","002000/011000/101452/113161/010564/112100"],
+    ["六層有缺口","130000/124046/402213/140505/210220/020330"],
+    ["六層高塔","540010/654431/432201/341100/222000/101100"],
+    ["六層有缺口","563030/131010/262110/121311/430110/022000"],
+    ["六層有缺口","001400/541360/031200/662320/224323/412230"],
+    ["六層高塔","133566/113250/112145/010112/001112/000012"],
+    ["六層有缺口","011136/112115/102215/101441/011110/020130"],
+    ["六層有缺口","442215/141151/143252/453131/155010/600000"],
+    ["六層高塔","111111/222111/032211/053011/003021/566433"],
+    ["六層有缺口","000001/000051/014624/142221/000003/000001"],
+    ["六層有缺口","000040/000630/003610/155210/000300/055413"],
+    ["六層高塔","000100/003200/004010/065430/044001/253211"],
+    ["六層有缺口","010000/010000/114000/131000/133560/212155"],
+    ["六層有缺口","013100/024323/314403/021006/021100/030000"]
   ]}
 ];
 const levels=groups.flatMap((group,tier)=>group.levels.map(([name,code],number)=>({
   name,tier,number,heights:code.split("/").map(row=>Array.from(row,Number))
 })));
 const views = [
-  {label:"俯視圖",icon:"top",tip:"從上面往下看。",above:"後",below:"前"},
+  {label:"前視圖",icon:"front",tip:"站在「前」這邊看。",above:"",below:["左","右"]},
   {label:"左視圖",icon:"side",tip:"站在「左」這邊看。",above:"",below:["後","前"]},
-  {label:"後視圖",icon:"back",tip:"站在「後」這邊看。",above:"",below:["右","左"]}
+  {label:"俯視圖",icon:"top",tip:"從上面往下看。",above:"後",below:"前"}
 ];
 const pronunciation = new Map(Object.entries({
   "積木偵探":"ㄐㄧ ㄇㄨˋ ㄓㄣ ㄊㄢˋ",
@@ -454,6 +681,15 @@ const pronunciation = new Map(Object.entries({
   "簡單":"ㄐㄧㄢˇ ㄉㄢ",
   "普通":"ㄆㄨˇ ㄊㄨㄥ",
   "挑戰":"ㄊㄧㄠˇ ㄓㄢˋ",
+  "高手":"ㄍㄠ ㄕㄡˇ",
+  "大師":"ㄉㄚˋ ㄕ",
+  "五層積木":"ㄨˇ ㄘㄥˊ ㄐㄧ ㄇㄨˋ",
+  "五層高塔":"ㄨˇ ㄘㄥˊ ㄍㄠ ㄊㄚˇ",
+  "五層有缺口":"ㄨˇ ㄘㄥˊ ㄧㄡˇ ㄑㄩㄝ ㄎㄡˇ",
+  "六層積木":"ㄌㄧㄡˋ ㄘㄥˊ ㄐㄧ ㄇㄨˋ",
+  "六層高塔":"ㄌㄧㄡˋ ㄘㄥˊ ㄍㄠ ㄊㄚˇ",
+  "六層有缺口":"ㄌㄧㄡˋ ㄘㄥˊ ㄧㄡˇ ㄑㄩㄝ ㄎㄡˇ",
+  "往下看":"ㄨㄤˇ ㄒㄧㄚˋ ㄎㄢˋ",
   "看積木":"ㄎㄢˋ ㄐㄧ ㄇㄨˋ",
   "點格子":"ㄉㄧㄢˇ ㄍㄜˊ ˙ㄗ",
   "小方塊":"ㄒㄧㄠˇ ㄈㄤ ㄎㄨㄞˋ",
@@ -474,16 +710,16 @@ const pronunciation = new Map(Object.entries({
   "四層有缺口":"ㄙˋ ㄘㄥˊ ㄧㄡˇ ㄑㄩㄝ ㄎㄡˇ",
   "俯視圖":"ㄈㄨˇ ㄕˋ ㄊㄨˊ",
   "左視圖":"ㄗㄨㄛˇ ㄕˋ ㄊㄨˊ",
-  "後視圖":"ㄏㄡˋ ㄕˋ ㄊㄨˊ",
+  "前視圖":"ㄑㄧㄢˊ ㄕˋ ㄊㄨˊ",
   "前":"ㄑㄧㄢˊ",
   "後":"ㄏㄡˋ",
   "左":"ㄗㄨㄛˇ",
   "右":"ㄧㄡˋ",
   "從上面往下看。":"ㄘㄨㄥˊ ㄕㄤˋ ㄇㄧㄢˋ ㄨㄤˇ ㄒㄧㄚˋ ㄎㄢˋ",
   "站在「左」這邊看。":"ㄓㄢˋ ㄗㄞˋ ㄗㄨㄛˇ ㄓㄜˋ ㄅㄧㄢ ㄎㄢˋ",
-  "站在「後」這邊看。":"ㄓㄢˋ ㄗㄞˋ ㄏㄡˋ ㄓㄜˋ ㄅㄧㄢ ㄎㄢˋ",
+  "站在「前」這邊看。":"ㄓㄢˋ ㄗㄞˋ ㄑㄧㄢˊ ㄓㄜˋ ㄅㄧㄢ ㄎㄢˋ",
   "選方向":"ㄒㄩㄢˇ ㄈㄤ ㄒㄧㄤˋ",
-  "從上面、左邊或後面看。":"ㄘㄨㄥˊ ㄕㄤˋ ㄇㄧㄢˋ ㄗㄨㄛˇ ㄅㄧㄢ ㄏㄨㄛˋ ㄏㄡˋ ㄇㄧㄢˋ ㄎㄢˋ",
+  "從前面、左邊和上面看。":"ㄘㄨㄥˊ ㄑㄧㄢˊ ㄇㄧㄢˋ ㄗㄨㄛˇ ㄅㄧㄢ ㄏㄢˋ ㄕㄤˋ ㄇㄧㄢˋ ㄎㄢˋ",
   "有積木就塗色。再點一下就擦掉。":"ㄧㄡˇ ㄐㄧ ㄇㄨˋ ㄐㄧㄡˋ ㄊㄨˊ ㄙㄜˋ ㄗㄞˋ ㄉㄧㄢˇ ㄧˊ ㄒㄧㄚˋ ㄐㄧㄡˋ ㄘㄚ ㄉㄧㄠˋ",
   "積木疊起來，從上面看只塗一格。":"ㄐㄧ ㄇㄨˋ ㄉㄧㄝˊ ㄑㄧˇ ㄌㄞˊ ㄘㄨㄥˊ ㄕㄤˋ ㄇㄧㄢˋ ㄎㄢˋ ㄓˇ ㄊㄨˊ ㄧˋ ㄍㄜˊ",
   "按對答案":"ㄢˋ ㄉㄨㄟˋ ㄉㄚˊ ㄢˋ",
@@ -507,7 +743,7 @@ const pronunciation = new Map(Object.entries({
   "把框起來的格子擦掉。":"ㄅㄚˇ ㄎㄨㄤ ㄑㄧˇ ㄌㄞˊ ˙ㄉㄜ ㄍㄜˊ ˙ㄗ ㄘㄚ ㄉㄧㄠˋ",
   "按「對答案」看看。":"ㄢˋ ㄉㄨㄟˋ ㄉㄚˊ ㄢˋ ㄎㄢˋ ˙ㄎㄢ",
   "全部過關！":"ㄑㄩㄢˊ ㄅㄨˋ ㄍㄨㄛˋ ㄍㄨㄢ",
-  "你答對了九十題！":"ㄋㄧˇ ㄉㄚˊ ㄉㄨㄟˋ ˙ㄌㄜ ㄐㄧㄡˇ ㄕˊ ㄊㄧˊ",
+  "你答對了三百零一題！":"ㄋㄧˇ ㄉㄚˊ ㄉㄨㄟˋ ˙ㄌㄜ ㄙㄢ ㄅㄞˇ ㄌㄧㄥˊ ㄧˋ ㄊㄧˊ",
   "再玩一次":"ㄗㄞˋ ㄨㄢˊ ㄧˊ ㄘˋ",
   "回到遊戲":"ㄏㄨㄟˊ ㄉㄠˋ ㄧㄡˊ ㄒㄧˋ"
 }));
@@ -539,36 +775,57 @@ function orthographic(heights) {
   const height=Math.max(2,...heights.flat());
   const skyline=columns=>Array.from({length:height},(_,row)=>columns.map(tall=>tall>=height-row));
   const left=skyline(heights.map(row=>Math.max(...row)));
-  const rear=heights[0].map((_,column)=>Math.max(...heights.map(row=>row[column]))).reverse();
-  return [heights.map(row=>row.map(Boolean)),left,skyline(rear)];
+  const front=skyline(heights[0].map((_,column)=>Math.max(...heights.map(row=>row[column]))));
+  const top=heights.map(row=>row.map(Boolean));
+  return [front,left,top];
 }
 const nav=document.querySelector(".levels");
 const tabs=document.querySelector(".views");
 const grid=document.querySelector(".grid");
-const tierSize=groups[0].levels.length;
+let questionCount=0;
+const tierStarts=groups.map(group=>{
+  const start=questionCount;
+  questionCount+=group.levels.length;
+  return start;
+});
 const questionsPerPage=10;
-const saveKey="block-detective-90-v1";
-const legacySaveKey="block-detective-30-v1";
-function readSave() {
+const saveKey="block-detective-front-v1";
+function savedValue(key) {
   try {
-    const current=JSON.parse(localStorage.getItem(saveKey) ?? "null");
-    if(current) return current;
-    const previous=JSON.parse(localStorage.getItem(legacySaveKey) ?? "null");
-    if(!previous) return null;
-    const legacyTierSize=10;
-    // Each tier keeps its original ten questions at the same positions within the tier.
-    const mapIndex=index=>Math.floor(index/legacyTierSize)*tierSize+index%legacyTierSize;
-    const boards=[];
-    if(Array.isArray(previous.boards)){
-      previous.boards.slice(0,groups.length*legacyTierSize).forEach((board,index)=>{
-        boards[mapIndex(index)]=board;
-      });
-    }
-    const hasLevel=Number.isInteger(previous.level) && previous.level>=0 && previous.level<groups.length*legacyTierSize;
-    return {level:hasLevel?mapIndex(previous.level):0,phonetic:previous.phonetic,boards};
+    return JSON.parse(localStorage.getItem(key) ?? "null");
   } catch {
     return null;
   }
+}
+function readSave() {
+  const current=savedValue(saveKey);
+  if(current) return current;
+  const olderVersions=[
+    ["block-detective-300-v1",60,5],
+    ["block-detective-90-v1",30,3],
+    ["block-detective-30-v1",10,3]
+  ];
+  for(const [key,legacyTierSize,legacyGroupCount] of olderVersions){
+    const previous=savedValue(key);
+    if(!previous) continue;
+    const count=legacyGroupCount*legacyTierSize;
+    const mapIndex=index=>tierStarts[Math.floor(index/legacyTierSize)]+index%legacyTierSize;
+    const boards=[];
+    if(Array.isArray(previous.boards)){
+      previous.boards.slice(0,count).forEach((board,index)=>{
+        if(!Array.isArray(board)) return;
+        const [top,left,rear]=board;
+        // The two silhouettes share the same heights with the columns reversed.
+        const front=Array.isArray(rear?.filled)
+          ? {filled:rear.filled.map(row=>Array.isArray(row)?row.slice().reverse():row),solved:rear.solved}
+          : null;
+        boards[mapIndex(index)]=[front,left,top];
+      });
+    }
+    const hasLevel=Number.isInteger(previous.level) && previous.level>=0 && previous.level<count;
+    return {level:hasLevel?mapIndex(previous.level):0,phonetic:previous.phonetic,boards};
+  }
+  return null;
 }
 const saved=readSave();
 let activeLevel=Number.isInteger(saved?.level) && levels[saved.level] ? saved.level : 0;
@@ -605,21 +862,18 @@ const tierButtons=groups.map((group,index)=>{
   annotate(button,group.name);
   button.addEventListener("click",()=>{
     if (index===currentTier()) return;
-    const start=index*tierSize;
+    const start=tierStarts[index];
     const next=levels.findIndex((level,i)=>level.tier===index && !passed(i));
     selectLevel(next<0?start:next);
   });
   document.querySelector(".tiers").append(button);
   return button;
 });
-const rangeButtons=Array.from({length:Math.ceil(tierSize/questionsPerPage)},(_,page)=>{
+const maxTierSize=Math.max(...groups.map(group=>group.levels.length));
+const rangeButtons=Array.from({length:Math.ceil(maxTierSize/questionsPerPage)},(_,page)=>{
   const button=document.createElement("button");
-  const start=page*questionsPerPage+1;
-  const end=Math.min(tierSize,start+questionsPerPage-1);
   button.className="range";
   button.type="button";
-  button.textContent=start+"–"+end;
-  button.setAttribute("aria-label","第 "+start+" 到 "+end+" 題");
   button.addEventListener("click",()=>{
     questionPage=page;
     renderQuestions();
@@ -632,16 +886,28 @@ const levelButtons=Array.from({length:questionsPerPage},(_,index)=>{
   const button=document.createElement("button");
   button.className="level";
   button.type="button";
-  button.addEventListener("click",()=>selectLevel(currentTier()*tierSize+questionOffset()+index));
+  button.addEventListener("click",()=>selectLevel(tierStarts[currentTier()]+questionOffset()+index));
   nav.append(button);
   return button;
 });
 function renderQuestions() {
   const tier=currentTier();
-  rangeButtons.forEach((button,index)=>button.setAttribute("aria-pressed",index===questionPage));
+  const count=groups[tier].levels.length;
+  rangeButtons.forEach((button,index)=>{
+    const first=index*questionsPerPage+1;
+    const last=Math.min(count,first+questionsPerPage-1);
+    button.hidden=first>count;
+    if(button.hidden) return;
+    button.textContent=first===last?String(first):first+"–"+last;
+    const label=first===last?"第 "+first+" 題":"第 "+first+" 到 "+last+" 題";
+    button.setAttribute("aria-label",label);
+    button.setAttribute("aria-pressed",index===questionPage);
+  });
   levelButtons.forEach((button,index)=>{
     const number=questionOffset()+index;
-    const global=tier*tierSize+number;
+    button.hidden=number>=count;
+    if(button.hidden) return;
+    const global=tierStarts[tier]+number;
     const completed=passed(global);
     button.textContent=number+1;
     button.classList.toggle("passed",completed);
@@ -680,6 +946,7 @@ function renderControls() {
   annotate($("levelName"),levels[activeLevel].name);
   tierButtons.forEach((button,index)=>button.setAttribute("aria-pressed",index===tier));
   renderQuestions();
+  document.querySelector(".ranges").style.setProperty("--page-count",Math.ceil(groups[tier].levels.length/questionsPerPage));
   viewButtons.forEach((button,index)=>{
     button.setAttribute("aria-selected",index===activeView);
     button.tabIndex=index===activeView?0:-1;
@@ -739,6 +1006,9 @@ function selectView(index) {
 function selectLevel(index) {
   activeLevel=index;
   questionPage=Math.floor(levels[index].number/questionsPerPage);
+  viewFromAbove=false;
+  $("lookDown").hidden=levels[index].tier<3;
+  $("lookDown").setAttribute("aria-pressed","false");
   selectView(0);
   spin(0,true);
   save();
@@ -808,6 +1078,15 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let angle = Math.PI/4;
 let targetAngle = angle;
 let animation;
+let viewFromAbove=false;
+const cubeColors=[
+  ["#baf4d7","#83d8b2","#62ba98"],
+  ["#ffd7e7","#f7adcb","#df88b2"],
+  ["#ffeaa2","#ffd274","#e4ab54"],
+  ["#ded5ff","#bca8f6","#a08bdf"],
+  ["#ffd6b3","#fcb18c","#df8d71"],
+  ["#cbeaff","#8dccf5","#62a5d9"]
+];
 function model() {
   const ratio = Math.min(3,devicePixelRatio || 1);
   const {width,height} = canvas.getBoundingClientRect();
@@ -817,16 +1096,24 @@ function model() {
   if (canvas.width !== pxWidth || canvas.height !== pxHeight) {
     canvas.width=pxWidth;canvas.height=pxHeight;
   }
-  ctx.setTransform(pxWidth/480,0,0,pxHeight/360,0,0);
-  ctx.clearRect(0,0,480,360);
+  ctx.resetTransform();
+  ctx.clearRect(0,0,pxWidth,pxHeight);
+  const screenScale=Math.min(pxWidth/480,pxHeight/360);
+  ctx.setTransform(screenScale,0,0,screenScale,(pxWidth-480*screenScale)/2,(pxHeight-360*screenScale)/2);
   const heights=levels[activeLevel].heights;
   const depth=heights.length;
   const columns=heights[0].length;
   const cos=Math.cos(angle);
   const sin=Math.sin(angle);
-  const xPad=(4-columns)/2;
-  const yPad=(4-depth)/2;
-  const p=(x,y,z=0)=>[240+45*(x*sin-y*cos),203+23*(x*cos+y*sin)-39*z];
+  const size=Math.max(4,columns,depth);
+  const maxHeight=Math.max(...heights.flat());
+  const scale=Math.min(1,4.6/size,4.4/maxHeight);
+  const horizontal=viewFromAbove?Math.min(43,190/Math.hypot(columns/2,depth/2)):45*scale;
+  // Equal projected edge lengths at the initial 45-degree isometric angle.
+  const floorDepth=viewFromAbove?horizontal:horizontal/Math.sqrt(3);
+  const vertical=viewFromAbove?0:horizontal*Math.sqrt(2/3);
+  const centerY=viewFromAbove?180:181+Math.min(28,maxHeight*vertical*.25);
+  const p=(x,y,z=0)=>[240+horizontal*(x*sin-y*cos),centerY+floorDepth*(x*cos+y*sin)-vertical*z];
   function polygon(points,fill,stroke="#53417c",line=1.5) {
     ctx.beginPath();
     points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
@@ -838,48 +1125,37 @@ function model() {
     ctx.strokeStyle=stroke;
     ctx.stroke();
   }
-  const corners=[[-2.35,-2.35],[2.35,-2.35],[2.35,2.35],[-2.35,2.35]];
-  polygon(corners.map(([x,y])=>p(x,y,-.23)),"#a790cb","#a790cb",2);
-  corners.forEach(([x,y],i)=>{
-    const [nx,ny]=corners[(i+1)%4];
-    polygon([p(x,y),p(nx,ny),p(nx,ny,-.18),p(x,y,-.18)],"#a99bd5","#7c69ae",1);
-  });
-  polygon(corners.map(([x,y])=>p(x,y)),"#dcd2fa","#9580c4");
-  for(let i=-2;i<=2;i++){
-    ctx.beginPath();
-    ctx.moveTo(...p(i,-2));ctx.lineTo(...p(i,2));
-    ctx.moveTo(...p(-2,i));ctx.lineTo(...p(2,i));
-    ctx.lineWidth=1;ctx.strokeStyle="#9d89c89c";ctx.stroke();
-  }
   const cubes=[];
   const layer = (x,y) => heights[y]?.[x] || 0;
   heights.forEach((row,y)=>row.forEach((total,x)=>{
-    for(let z=0;z<total;z++) cubes.push({x,y,z,order:x*cos+y*sin+z*.42});
+    for(let z=0;z<total;z++) cubes.push({x,y,z,order:x*cos+y*sin+z/Math.SQRT2});
   }));
   cubes.sort((a,b)=>a.order-b.order);
   for(const {x,y,z} of cubes){
-    const offsetX=x+xPad-2;
-    const offsetY=y+yPad-2;
+    const offsetX=x-columns/2;
+    const offsetY=y-depth/2;
     const q=(i,j,k)=>p(offsetX+i,offsetY+j,z+k);
-    const palette = [["#baf4d7","#83d8b2","#62ba98"],["#ffd7e7","#f7adcb","#df88b2"],["#ffeaa2","#ffd274","#e4ab54"],["#ded5ff","#bca8f6","#a08bdf"]][z];
+    const palette=cubeColors[z];
     const vx=cos>=0?1:0;
     const vy=sin>=0?1:0;
-    if (layer(x+(vx?1:-1),y)<=z) polygon([q(vx,0,0),q(vx,1,0),q(vx,1,1),q(vx,0,1)],palette[2]);
-    if (layer(x,y+(vy?1:-1))<=z) polygon([q(0,vy,0),q(1,vy,0),q(1,vy,1),q(0,vy,1)],palette[1]);
+    if (!viewFromAbove && layer(x+(vx?1:-1),y)<=z) polygon([q(vx,0,0),q(vx,1,0),q(vx,1,1),q(vx,0,1)],palette[2]);
+    if (!viewFromAbove && layer(x,y+(vy?1:-1))<=z) polygon([q(0,vy,0),q(1,vy,0),q(1,vy,1),q(0,vy,1)],palette[1]);
     if (layer(x,y)===z+1) polygon([q(0,0,1),q(1,0,1),q(1,1,1),q(0,1,1)],palette[0]);
   }
-  const directions=[["前",0,2.9],["左",-2.9,0],["後",0,-2.9],["右",2.9,0]];
+  const compassX=columns/2+.95;
+  const compassY=depth/2+.95;
+  const directions=[["前",0,compassY],["左",-compassX,0],["後",0,-compassY],["右",compassX,0]];
   directions.forEach(([label,x,y])=>{
     const [cx,cy]=p(x,y,-.08);
     const near=x*cos+y*sin>=0;
     const lift=near?18:-16;
     const side=cx<240?-40:40;
-    const tagX=cx+side;
-    const tagY=cy+lift;
+    const tagX=Math.max(26,Math.min(454,cx+side));
+    const tagY=Math.max(19,Math.min(341,cy+lift));
     const tagW=showPhonetic?48:32;
     const tagH=showPhonetic?34:26;
     ctx.beginPath();
-    ctx.moveTo(...p(x*.78,y*.78,-.01));
+    ctx.moveTo(...p(x*.81,y*.81));
     ctx.lineTo(tagX,tagY);
     ctx.strokeStyle="#725ba7";ctx.lineWidth=1.3;ctx.stroke();
     ctx.beginPath();
@@ -887,7 +1163,7 @@ function model() {
     ctx.fillStyle=label==="前"?"#ffe17f":"#fff";ctx.fill();
     if(label!=="前"){ctx.strokeStyle="#a995d4";ctx.lineWidth=1.1;ctx.stroke();}
     ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillStyle=label==="前"?"#4f3b71":"#4f3b71";
+    ctx.fillStyle="#4f3b71";
     if(showPhonetic){
       const {letters,tone}=splitSound(pronunciation.get(label));
       ctx.font='bold 10px "Microsoft JhengHei", "PingFang TC", sans-serif';
@@ -915,7 +1191,17 @@ function spin(step, reset=false) {
 annotate($("turnButton"),"轉積木",icon("turn"));
 annotate($("resetView"),"轉回去",icon("reset"));
 $("turnButton").addEventListener("click",()=>spin(Math.PI/2));
-$("resetView").addEventListener("click",()=>spin(0,true));
+$("resetView").addEventListener("click",()=>{
+  viewFromAbove=false;
+  $("lookDown").setAttribute("aria-pressed","false");
+  spin(0,true);
+});
+annotate($("lookDown"),"往下看",icon("top"));
+$("lookDown").addEventListener("click",()=>{
+  viewFromAbove=!viewFromAbove;
+  $("lookDown").setAttribute("aria-pressed",viewFromAbove);
+  model();
+});
 new ResizeObserver(model).observe(canvas);
 window.addEventListener("resize",syncAxis);
 selectLevel(activeLevel);
