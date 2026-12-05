@@ -112,14 +112,77 @@
     </div>
   </header>
   <section class="panel" id="game-block" role="tabpanel" aria-labelledby="tab-block">
-    <iframe src="./" title="積木偵探"></iframe>
+    <iframe src="./" title="積木偵探" data-game="block"></iframe>
   </section>
   <section class="panel" id="game-berry" role="tabpanel" aria-labelledby="tab-berry" hidden>
-    <iframe src="../berry-cookie-workshop/" title="莓果餅乾工坊"></iframe>
+    <iframe src="../berry-cookie-workshop/" title="莓果餅乾工坊" data-game="berry"></iframe>
   </section>
 </main>
 <script>
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const commonLayout = `
+    html { overflow-y: scroll; }
+    .game {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .game { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    }
+  `;
+  const embeddedLayouts = {
+    block: `
+      .bar, main { max-width: 1160px; padding-inline: 24px; }
+      .bar { height: 62px; }
+      main { padding-block: 0 28px; }
+      .intro { min-height: 138px; margin: 0 0 12px; padding: 14px 22px; }
+      .picker { min-height: 92px; margin: 0 0 14px; }
+      .stage, .answers { min-height: 550px; border-radius: 22px; }
+      @media (max-width: 760px) {
+        .bar, main { padding-inline: 14px; }
+        .bar { height: 56px; }
+        .intro { min-height: 112px; padding: 10px 13px; }
+        .picker, .stage, .answers { min-height: 0; }
+      }
+    `,
+    berry: `
+      .shell { max-width: 1160px; padding: 0 24px 28px; }
+      .shell .top { height: 64px; }
+      .shell .hero { min-height: 138px; margin: 0 0 12px; padding: 14px 22px; }
+      .shell .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); margin-bottom: 5px; }
+      .shell .hero p { line-height: 1.5; }
+      .shell .art { transform: scale(.68); transform-origin: right center; }
+      .shell .bar { min-height: 92px; margin: 0 0 14px; }
+      .shell .game { align-items: start; }
+      .game > .panel { min-height: 550px; border-radius: 22px; }
+      @media (min-width: 761px) {
+        .game > .panel .board-shell { width: min(100%, 292px); margin-bottom: 9px; }
+        .game > .panel .actions, .game > .panel .status { margin-top: 10px; }
+      }
+      @media (max-width: 760px) {
+        .shell { padding-inline: 14px; }
+        .shell .top { height: 58px; }
+        .shell .hero { min-height: 112px; padding: 10px 13px; }
+        .shell .hero h1 { font-size: clamp(1.48rem, 6.6vw, 2.2rem); }
+        .shell .art { transform: none; }
+        .shell .bar, .game > .panel { min-height: 0; }
+      }
+    `,
+  };
+
+  for (const frame of document.querySelectorAll('iframe[data-game]')) {
+    function matchGameLayout() {
+      const page = frame.contentDocument;
+      if (!page?.querySelector('.game') || page.getElementById('embedded-layout')) return;
+      const layout = page.createElement('style');
+      layout.id = 'embedded-layout';
+      layout.textContent = commonLayout + embeddedLayouts[frame.dataset.game];
+      page.head.append(layout);
+    }
+    frame.addEventListener('load', matchGameLayout);
+    matchGameLayout();
+  }
 
   function switchGame(selectedTab, focus = false) {
     for (const tab of tabs) {
