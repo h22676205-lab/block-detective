@@ -82,9 +82,15 @@ dialog .action{display:flex;margin:16px 0 0 auto;min-width:116px}
 @media(max-width:340px){.bar,main{padding-inline:11px}.answers{padding-inline:10px}.brand{font-size:1rem}}
 /* Keep phonetic guides readable without changing the plain-text control labels. */
 ruby{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.35;white-space:nowrap}
-rt{display:inline-grid;align-content:center;justify-items:center;align-self:stretch;position:relative;min-width:.8em;min-height:2.55em;margin:0 .48em 0 .16em;font-size:max(9px,.52em);font-weight:700;line-height:.87;letter-spacing:0}
-rt .tone{position:absolute;left:100%;top:50%;transform:translate(-.06em,-50%)}
-rt .neutral{line-height:.58}
+rt{display:inline-grid;align-content:center;justify-items:center;align-self:stretch;position:relative;min-width:.8em;min-height:2.55em;margin:0 .62em 0 .16em;font-size:max(9px,.52em);font-weight:700;line-height:.87;letter-spacing:0}
+.tone-mark{position:absolute;top:50%;left:100%;width:.64em;height:.64em;transform:translate(-.08em,-50%);pointer-events:none}
+.tone-mark::before,.tone-mark[data-tone="ˇ"]::after{content:"";position:absolute;top:50%;left:0;width:100%;height:max(1px,.13em);border-radius:1em;background:currentColor;transform:translateY(-50%)}
+.tone-mark[data-tone="ˊ"]::before{transform:translateY(-50%) rotate(-48deg)}
+.tone-mark[data-tone="ˋ"]::before{transform:translateY(-50%) rotate(48deg)}
+.tone-mark[data-tone="ˇ"]::before,.tone-mark[data-tone="ˇ"]::after{width:58%;transform:translateY(-50%) rotate(43deg)}
+.tone-mark[data-tone="ˇ"]::after{left:44%;transform:translateY(-50%) rotate(-43deg)}
+.tone-mark[data-tone="˙"]{position:relative;top:auto;left:auto;display:block;width:100%;height:.29em;transform:none}
+.tone-mark[data-tone="˙"]::before{left:50%;width:.25em;height:.25em;transform:translate(-50%,-50%);border-radius:50%}
 .no-phonetics ruby{display:inline;vertical-align:baseline}
 .no-phonetics rt{display:none}
 .header-tools{display:flex;gap:8px}
@@ -275,6 +281,10 @@ dialog::backdrop{background:#32204f9e}
   .stage-tools .tool{padding-inline:7px}
 }
 @media(max-width:445px){.ranges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:410px){
+  .bar{height:auto;min-height:60px;flex-wrap:wrap;gap:6px 8px;padding-block:8px}
+  .actions{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -751,7 +761,7 @@ const $ = id => document.getElementById(id);
 const icon = id => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const han = /\p{Script=Han}/u;
 function splitSound(sound) {
-  return {letters:[...sound].filter(char=>/[ㄅ-ㄩ]/.test(char)),tone:[...sound].find(char=>/[˙ˊˇˋ]/.test(char))};
+  return {letters:[...sound].filter(char=>/[ㄅ-ㄩ]/.test(char)),tone:[...sound].find(char=>/[˙ˊˇˋ]/.test(char)) || "ˉ"};
 }
 function zh(text) {
   const sounds=pronunciation.get(text)?.split(" ") ?? [];
@@ -759,10 +769,10 @@ function zh(text) {
   return Array.from(text,char=>{
     if(!han.test(char) || !sounds[index]) return char;
     const {letters,tone}=splitSound(sounds[index++]);
-    const neutral=tone==="˙"?'<span class="neutral">'+tone+'</span>':"";
-    const mark=tone && !neutral?'<span class="tone">'+tone+'</span>':"";
-    return '<ruby><span>'+char+'</span><rt aria-hidden="true">'+neutral+
-      letters.map(letter=>'<span>'+letter+'</span>').join("")+mark+'</rt></ruby>';
+    const mark='<span class="tone-mark" data-tone="'+tone+'"></span>';
+    const syllable=letters.map(letter=>'<span>'+letter+'</span>').join("");
+    return '<ruby><span>'+char+'</span><rt aria-hidden="true">'+
+      (tone==="˙"?mark+syllable:syllable+mark)+'</rt></ruby>';
   }).join("");
 }
 function annotate(element, text, graphic="",suffix="") {
@@ -1087,6 +1097,24 @@ const cubeColors=[
   ["#ffd6b3","#fcb18c","#df8d71"],
   ["#cbeaff","#8dccf5","#62a5d9"]
 ];
+const toneStrokes = {
+  "ˉ":[[-2,0],[2,0]], "ˊ":[[-2,2],[2,-2]],
+  "ˇ":[[-2,-1],[0,1],[2,-1]], "ˋ":[[-2,-2],[2,2]]
+};
+function drawTone(context,tone,x,y) {
+  context.beginPath();
+  if(tone==="˙"){
+    context.arc(x,y-6,1,0,Math.PI*2);
+    context.fill();
+    return;
+  }
+  const [[firstX,firstY],...rest]=toneStrokes[tone];
+  context.moveTo(x+firstX,y+firstY);
+  for(const [dx,dy] of rest) context.lineTo(x+dx,y+dy);
+  context.lineCap="round"; context.lineJoin="round";
+  context.lineWidth=1.2; context.strokeStyle=context.fillStyle;
+  context.stroke();
+}
 function model() {
   const ratio = Math.min(3,devicePixelRatio || 1);
   const {width,height} = canvas.getBoundingClientRect();
@@ -1168,7 +1196,7 @@ function model() {
       const {letters,tone}=splitSound(pronunciation.get(label));
       ctx.font='bold 10px "Microsoft JhengHei", "PingFang TC", sans-serif';
       letters.forEach((letter,i)=>ctx.fillText(letter,tagX+8,tagY+8*(i-(letters.length-1)/2)));
-      if(tone) ctx.fillText(tone,tagX+15,tagY);
+      drawTone(ctx,tone,tagX+17,tagY);
     }
     ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif';
     ctx.fillText(label,tagX-(showPhonetic?6:0),tagY);
