@@ -85,8 +85,8 @@ dialog .action{display:flex;margin:16px 0 0 auto;min-width:116px}
 .reading-annotation{display:inline-flex;align-items:center;margin-inline-start:.1em;line-height:.9;color:#43206b}
 .reading-syllable{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:.8em;min-height:2.55em}
 .reading-syllable>span{display:block}
-.tone-mark{display:block;flex:none;width:max(8px,.91em);height:max(8px,.84em);color:#43206b}
-.tone-mark[data-tone="˙"]{width:100%;height:.5em}
+.tone-mark{display:block;flex:none;width:max(4px,.455em);height:max(4px,.42em);color:#43206b}
+.tone-mark[data-tone="˙"]{width:100%;height:.25em}
 .reading-annotation{font-size:max(9px,.52em);font-weight:700}
 .no-phonetics .reading-unit{display:inline;vertical-align:baseline}
 .no-phonetics .reading-annotation{display:none}
@@ -760,8 +760,9 @@ const han = /\p{Script=Han}/u;
 function splitSound(sound) {
   return {letters:[...sound].filter(char=>/[ㄅ-ㄩ]/.test(char)),tone:[...sound].find(char=>/[˙ˊˇˋ]/.test(char)) || "ˉ"};
 }
-const tonePaths = {"ˉ":"M2 5h8","ˊ":"M2 9l8-7","ˇ":"M2 3l4 5 4-5","ˋ":"M2 2l8 7"};
+const tonePaths = {"ˊ":"M2 9l8-7","ˇ":"M2 3l4 5 4-5","ˋ":"M2 2l8 7"};
 function toneIcon(tone) {
+  if (tone === "ˉ") return "";
   const shape = tone === "˙" ? '<circle cx="6" cy="5" r="2" fill="currentColor" stroke="none"/>' : '<path d="' + tonePaths[tone] + '"/>';
   return '<svg class="tone-mark" data-tone="' + tone + '" viewBox="0 0 12 11" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + shape + '</svg>';
 }
@@ -1100,21 +1101,22 @@ const cubeColors=[
   ["#cbeaff","#8dccf5","#62a5d9"]
 ];
 const toneStrokes = {
-  "ˉ":[[-2,0],[2,0]], "ˊ":[[-2,2],[2,-2]],
+  "ˊ":[[-2,2],[2,-2]],
   "ˇ":[[-2,-1],[0,1],[2,-1]], "ˋ":[[-2,-2],[2,2]]
 };
 function drawTone(context,tone,x,y) {
+  if (tone === "ˉ") return;
   context.beginPath();
   if(tone==="˙"){
-    context.arc(x,y-6,1,0,Math.PI*2);
+    context.arc(x,y-6,.5,0,Math.PI*2);
     context.fill();
     return;
   }
   const [[firstX,firstY],...rest]=toneStrokes[tone];
-  context.moveTo(x+firstX,y+firstY);
-  for(const [dx,dy] of rest) context.lineTo(x+dx,y+dy);
+  context.moveTo(x+firstX/2,y+firstY/2);
+  for(const [dx,dy] of rest) context.lineTo(x+dx/2,y+dy/2);
   context.lineCap="round"; context.lineJoin="round";
-  context.lineWidth=1.8; context.strokeStyle=context.fillStyle;
+  context.lineWidth=.9; context.strokeStyle=context.fillStyle;
   context.stroke();
 }
 function model() {
